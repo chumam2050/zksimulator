@@ -1,0 +1,46 @@
+{
+  "name": "zk-attendance-simulator",
+  "version": "1.0.0",
+  "description": "A simple server for simulating ZKTeco attendance machine functionalities.",
+  "main": "src/app.ts",
+  "scripts": {
+      "client:build": "npm --prefix client ci && npm --prefix client run build",
+      "client:dev": "npm --prefix client ci && npm --prefix client run dev",
+      "db:migrate": "ts-node scripts/migrate.ts",
+      "db:seed": "ts-node scripts/seed.ts",
+    "start": "ts-node src/server.ts",
+    "dev": "ts-node src/server.ts",
+    "build": "tsc",
+    "start:prod": "node dist/server.js",
+    "test": "jest",
+    "sim:cli": "ts-node src/test-client/cli.ts"
+  },
+  "bin": {
+    "zk-sim-cli": "dist/test-client/cli.js"
+  },
+  "dependencies": {
+    "express": "^4.17.1",
+    "body-parser": "^1.19.0"
+    ,"mysql2": "^3.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^4.5.4",
+    "ts-node": "^10.4.0",
+    "jest": "^27.0.6",
+    "@types/jest": "^27.0.2",
+    "@types/node": "^16.11.7",
+    "@types/express": "^4.17.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/zk-attendance-simulator.git"
+  },
+  "keywords": [
+    "attendance",
+    "zkteco",
+    "simulation",
+    "server"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

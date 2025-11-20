@@ -1,0 +1,22 @@
+{
+  "server": {
+    "port": 3000,
+    "host": "localhost"
+  },
+  "database": {
+    "url": "mongodb://localhost:27017/attendance",
+    "options": {
+      "useNewUrlParser": true,
+      "useUnifiedTopology": true
+    }
+  },
+  "zkteco": {
+    "deviceId": "ZK-001",
+    "deviceName": "ZKTeco Attendance Device",
+    "protocol": "TCP"
+  },
+  "logging": {
+    "level": "info",
+    "file": "logs/app.log"
+  }
+}

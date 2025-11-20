@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ZK Simulator UI</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 20px; }
+      label { display:block; margin-top: 8px; }
+      input, button { min-height: 28px; }
+      .section { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; }
+    </style>
+  </head>
+  <body>
+    <h1>ZK Simulator Control Panel</h1>
+
+    <div class="section">
+      <h2>Device State</h2>
+      <button id="btn-refresh">Refresh</button>
+      <pre id="device-state">(not loaded)</pre>
+    </div>
+
+    <div class="section">
+      <h2>Users</h2>
+      <button id="btn-users">Load users</button>
+      <ul id="user-list"></ul>
+      <h3>Enroll</h3>
+      <label>User ID <input id="enroll-userid" /></label>
+      <label>Name <input id="enroll-name" /></label>
+      <button id="btn-enroll">Enroll</button>
+      <h3>Set user info</h3>
+      <label>User ID <input id="set-userid" /></label>
+      <label>Name <input id="set-name" /></label>
+      <button id="btn-set-user">Set info</button>
+      <h3>Delete User</h3>
+      <label>User ID <input id="del-userid" /></label>
+      <button id="btn-delete-user">Delete</button>
+    </div>
+
+    <div class="section">
+      <h2>Attendance</h2>
+      <button id="btn-attendance">Load attendance</button>
+      <ul id="attendance-list"></ul>
+      <h3>Push</h3>
+      <label>User ID <input id="push-userid" /></label>
+      <label>Status <input id="push-status" value="present" /></label>
+      <button id="btn-push">Push</button>
+    </div>
+
+    <div class="section">
+      <h2>Device Controls</h2>
+      <label>Time <input id="device-time" type="datetime-local" /></label>
+      <button id="btn-set-time">Set Time</button>
+      <label>Disable <input id="disable" type="checkbox" /></label>
+      <button id="btn-disable">Set Disabled</button>
+    </div>
+
+    <script>
+      async function fetchJSON(path, opts) {
+        const r = await fetch(path, opts);
+        return r.json();
+      }
+      document.getElementById('btn-refresh').addEventListener('click', async () => {
+        const state = await fetchJSON('/simulate/state');
+        document.getElementById('device-state').innerText = JSON.stringify(state, null, 2);
+      });
+      document.getElementById('btn-users').addEventListener('click', async () => {
+        const users = await fetchJSON('/simulate/users');
+        const ul = document.getElementById('user-list');
+        ul.innerHTML = '';
+        users.users.forEach(u => {
+          const li = document.createElement('li');
+          li.innerText = `${u.userId} - ${u.name}`;
+          ul.appendChild(li);
+        });
+      });
+      document.getElementById('btn-enroll').addEventListener('click', async () => {
+        const userId = document.getElementById('enroll-userid').value;
+        const name = document.getElementById('enroll-name').value;
+        await fetchJSON('/simulate/enroll', { method: 'POST', body: JSON.stringify({ userId: Number(userId), name }), headers: { 'Content-Type': 'application/json' } });
+        document.getElementById('btn-users').click();
+      });
+      document.getElementById('btn-set-user').addEventListener('click', async () => {
+        const userId = document.getElementById('set-userid').value;
+        const name = document.getElementById('set-name').value;
+        await fetchJSON('/simulate/user/set', { method: 'POST', body: JSON.stringify({ userId: Number(userId), name }), headers: { 'Content-Type': 'application/json' } });
+        document.getElementById('btn-users').click();
+      });
+      document.getElementById('btn-delete-user').addEventListener('click', async () => {
+        const userId = document.getElementById('del-userid').value;
+        await fetchJSON('/simulate/user/delete', { method: 'POST', body: JSON.stringify({ userId: Number(userId) }), headers: { 'Content-Type': 'application/json' } });
+        document.getElementById('btn-users').click();
+      });
+      document.getElementById('btn-attendance').addEventListener('click', async () => {
+        const r = await fetchJSON('/attendance');
+        const ul = document.getElementById('attendance-list');
+        ul.innerHTML = '';
+        r.forEach(a => {
+          const li = document.createElement('li');
+          li.innerText = `${a.id} - ${a.userId} - ${a.timestamp} - ${a.status}`;
+          ul.appendChild(li);
+        });
+      });
+      document.getElementById('btn-push').addEventListener('click', async () => {
+        const userId = document.getElementById('push-userid').value;
+        const status = document.getElementById('push-status').value;
+        await fetchJSON('/simulate/push', { method: 'POST', body: JSON.stringify({ userId: Number(userId), status }), headers: { 'Content-Type': 'application/json' } });
+        document.getElementById('btn-attendance').click();
+      });
+      document.getElementById('btn-set-time').addEventListener('click', async () => {
+        const t = document.getElementById('device-time').value;
+        const js = new Date(t);
+        await fetchJSON('/simulate/time', { method: 'POST', body: JSON.stringify({ timestamp: js.toISOString() }), headers: { 'Content-Type': 'application/json' } });
+        document.getElementById('btn-refresh').click();
+      });
+      document.getElementById('btn-disable').addEventListener('click', async () => {
+        const checked = document.getElementById('disable').checked;
+        await fetchJSON('/simulate/disable', { method: 'POST', body: JSON.stringify({ disabled: checked }), headers: { 'Content-Type': 'application/json' } });
+        document.getElementById('btn-refresh').click();
+      });
+      document.getElementById('btn-refresh').click();
+    </script>
+  </body>
+</html>

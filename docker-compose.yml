@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  zk-attendance-simulator:
+    # Build from root Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zk-attendance-simulator:latest
+    ports:
+      - "3000:3000"
+      - "4370:4370"
+      - "4370:4370/udp"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=zk
+      - DB_PASSWORD=zkpassword
+      - DB_NAME=zk_simulator
+    # Mount the workspace so you can edit locally and see changes (dev)
+    volumes:
+      - ./:/usr/src/app
+      # Persist node_modules inside the container (avoid host/OS node_modules issues)
+      - /usr/src/app/node_modules
+    # Use ts-node in development so you don't have to build each time.
+    command: npm run start
+    restart: unless-stopped
+    depends_on:
+      - db
+
+# Optional: add a production profile that builds and runs from compiled files (requires a build step or Dockerfile updates)
+  zk-attendance-simulator-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zk-attendance-simulator:prod
+    ports:
+      - "3000:3000"
+      - "4370:4370"
+      - "4370:4370/udp"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=zk
+      - DB_PASSWORD=zkpassword
+      - DB_NAME=zk_simulator
+    command: npm run start:prod
+    restart: unless-stopped
+    depends_on:
+      - db
+    profiles:
+      - production
+
+profiles:
+  production: {}
+
+# MySQL service
+  
+# DB service (as part of services below)
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: zk_simulator
+      MYSQL_USER: zk
+      MYSQL_PASSWORD: zkpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  db_data:
